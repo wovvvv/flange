@@ -65,6 +65,9 @@ class SourceManager:
 
     def _run(self, cmd, **kwargs):
         """源码工具与编译工具共用构建日志，原始输出不直接写入终端。"""
+        if isinstance(cmd, list) and cmd and cmd[0] == "git":
+            if "-c" not in cmd[:3]:
+                cmd = ["git", "-c", "safe.directory=*"] + cmd[1:]
         return run_logged(cmd, self.output, **kwargs)
 
     def prepare_cache_inputs(self, component: str, config: dict) -> None:
