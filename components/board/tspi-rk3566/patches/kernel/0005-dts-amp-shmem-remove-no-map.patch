@@ -1,0 +1,30 @@
+From: flange <flange@localhost>
+Subject: [PATCH] arm64: dts: rockchip: tspi-rk3566-amp 去掉 amp-shmem 的 no-map
+
+amp-shmem@7800000（4MB 共享内存）由 Linux 侧 servo_motion_app 经 /dev/mem
+mmap 访问。rk3568-amp.dtsi 给该节点加了 no-map，而 no-map 区不会被内核建立
+后备页，mmap 成功后首次访问即触发 SIGBUS（服务启动即崩，status=7/BUS）。
+本补丁只删除该节点的 no-map 属性：reg 预留保留、内核仍不会分配该区间，
+但允许 /dev/mem 映射访问。amp@7000000（从核固件代码区）的 no-map 保持不变。
+
+---
+diff --git a/arch/arm64/boot/dts/rockchip/tspi-rk3566-amp.dts b/arch/arm64/boot/dts/rockchip/tspi-rk3566-amp.dts
+index 71f8fc3..41c0a18 100644
+--- a/arch/arm64/boot/dts/rockchip/tspi-rk3566-amp.dts
++++ b/arch/arm64/boot/dts/rockchip/tspi-rk3566-amp.dts
+@@ -44,6 +44,15 @@
+ 	};
+ };
+ 
++/* 【跨核同步】Linux 侧 servo_motion_app 必须经 /dev/mem 读写 0x07800000 的 4MB
++ * 共享内存。rk3568-amp.dtsi 给 amp-shmem 标了 no-map，而 no-map 区不会被内核
++ * 建立后备页，/dev/mem mmap 后首次访问即 SIGBUS（服务启动即崩）。
++ * 这里只删 no-map、保留 reg：区间仍被预留、内核不会分配，但允许 mmap 访问。
++ * amp@7000000（从核代码区）的 no-map 必须保留，Linux 绝不能碰。 */
++&amp_shmem_reserved {
++	/delete-property/ no-map;
++};
++
+ &amp_cpus {
+ 	amp-cpu3 {
+ 		entry = <0x0 0x07000000>;

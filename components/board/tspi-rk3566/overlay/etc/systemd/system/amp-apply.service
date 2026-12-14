@@ -1,0 +1,15 @@
+[Unit]
+Description=Apply /opt/amp/amp.img to the AMP partition before shutdown
+Documentation=file:///opt/amp/README.md
+DefaultDependencies=no
+Before=shutdown.target
+ConditionPathExists=/opt/amp/amp.img
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/amp-apply --no-reboot
+TimeoutStartSec=60
+RemainAfterExit=yes
+
+[Install]
+WantedBy=shutdown.target

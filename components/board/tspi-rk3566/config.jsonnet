@@ -2,7 +2,7 @@
 // TSpi RK3566 板级配置
 local product = std.extVar('product');
 local common = import 'config/rockchip.libsonnet';
-local amp = product == 'amp' || product == 'amp-rtt' || product == 'foc';
+local amp = product == 'amp' || product == 'amp-rtt' || product == 'foc' || product == 'servo';
 
 {
   board: 'tspi-rk3566',
@@ -24,7 +24,7 @@ local amp = product == 'amp' || product == 'amp-rtt' || product == 'foc';
   // 架构朝 FOC 走），并把电机引脚整组（i2c2/pwm12-14/EN/FLIP）经专用 overlay
   // 从 Linux 摘给 RT-Thread 独占。其余 AMP 基建（U-Boot loader、amp dts、
   // rpmsg、amp 分区、scons 构建）全复用 amp-rtt。
-  products: ['default', 'desktop', 'amp', 'amp-rtt', 'foc'],
+  products: ['default', 'desktop', 'amp', 'amp-rtt', 'foc', 'servo'],
   variants: ['debug', 'release'],
   packages: ['rockchip-multimedia'] +
             (if product == 'desktop' then ['ubuntu-desktop'] else []),
@@ -49,6 +49,7 @@ local amp = product == 'amp' || product == 'amp-rtt' || product == 'foc';
     // rockchip-hal.cmake）；amp 组件 cmake 构建它产出 firmware.bin → amp.img。
     app: if product == 'amp' then 'rk3568_amp_demo'
          else if product == 'amp-rtt' then 'rk3568_amp_rtt_demo'
+         else if product == 'servo' then 'rk3566_amp_servo'
          else 'rk3568_amp_rtt_foc',
   } else {}),
   kernel+: {
@@ -62,6 +63,11 @@ local amp = product == 'amp' || product == 'amp-rtt' || product == 'foc';
       // 与从核收发）。没有任何已开选项会 select 这两项，必须通过统一
       // kernel.config 显式开启，并由公共 renderer 生成末尾 override fragment。
       CONFIG_RPMSG_CHAR: 'y', CONFIG_RPMSG_CTRL: 'y',
+      // servo_motion_app 经 /dev/mem mmap 4MB 共享内存（0x07800000）读写 AMP
+      // 遥测/轨迹。CONFIG_STRICT_DEVMEM=y 时 /dev/mem 只允许访问非 RAM 页，
+      // 而 amp-shmem 去掉 no-map 后属于预留 RAM，会被拒绝 → 必须关闭。
+      // IO_STRICT_DEVMEM 默认未开，无需处理。
+      CONFIG_STRICT_DEVMEM: 'n',
     } else {},
     device_tree+: {
       // AMP 系列 product 改用专用 amp dts（基础板 dts + rk3568-amp.dtsi +
@@ -97,12 +103,12 @@ local amp = product == 'amp' || product == 'amp-rtt' || product == 'foc';
       // 由 device-tree-overlay 组件编译进 boot.img。仅构建、默认不应用——
       // 未列入 overlays.enabled。需启用时把该名加到 enabled 数组重建，
       // 或运行时在 extlinux.conf 的 fdtoverlays 行追加后重启。
-      board: ['tspi-rk3566-bldc.dtbo', 'tspi-rk3566-amp-foc.dtbo'],
-      // foc product：同 amp-rtt 的 rt-thread 从核，仅换 FOC 电机驱动 app。
-      // foc product：把电机引脚 overlay 叠到 tspi-rk3566-amp.dtb 上（boot 时经
-      // extlinux fdtoverlays 生效），把 i2c2/pwm12-14/EN/FLIP 整组从 Linux 摘给
-      // RT-Thread 独占。仅 foc 启用；default/amp/amp-rtt 的 overlays.enabled 为空。
-      enabled: if product == 'foc' then ['tspi-rk3566-amp-foc.dtbo'] else [],
+      board: ['tspi-rk3566-bldc.dtbo', 'tspi-rk3566-amp-foc.dtbo', 'tspi-rk3566-amp-servo.dtbo'],
+      // foc product：把电机引脚 overlay 叠到 tspi-rk3566-amp.dtb 上，把 i2c2/pwm12-14 等摘给从核独占。
+      // servo product：把千兆网口 (GMAC1) 从 Linux 摘给 CPU3 从核独占，运行 SOEM EtherCAT 250us 主站。
+      enabled: if product == 'foc' then ['tspi-rk3566-amp-foc.dtbo']
+               else if product == 'servo' then ['tspi-rk3566-amp-servo.dtbo']
+               else [],
     },
   },
   rootfs+: {
@@ -117,5 +123,8 @@ local amp = product == 'amp' || product == 'amp-rtt' || product == 'foc';
       ],
       dest: 'lib/firmware',
     }],
+    // servo product：把 Linux 上位机 servo_motion_web 作为 App deb 装入 rootfs。
+    // 仅 servo 追加；其它 product 保持 rootfs 基线（adbd）不变。
+    custom_packages+: if product == 'servo' then ['servo_motion_web'] else [],
   },
 }

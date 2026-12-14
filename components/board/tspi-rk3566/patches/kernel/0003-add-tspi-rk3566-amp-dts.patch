@@ -11,7 +11,7 @@ diff --git a/arch/arm64/boot/dts/rockchip/tspi-rk3566-amp.dts b/arch/arm64/boot/
 new file mode 100644
 --- /dev/null
 +++ b/arch/arm64/boot/dts/rockchip/tspi-rk3566-amp.dts
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,81 @@
 +// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
 +/*
 + * tspi-rk3566 AMP product 专用设备树。仅 amp product 经 kernel.dts 选用，
@@ -41,6 +41,7 @@ new file mode 100644
 + *   UART4_IRQn         = 152（SPI 120）       AMP 从核 console
 + *   MBOX0_CHn_A2B_IRQn = 219 + n（SPI 187+n）  rpmsg A2B(主→从)邮箱中断 */
 +#define UART4_IRQn          152
++#define TIMER4_IRQn         145
 +#define MBOX0_CH0_A2B_IRQn  219
 +#define MBOX0_CH3_A2B_IRQn  (MBOX0_CH0_A2B_IRQn + 3)
 +
@@ -78,6 +79,7 @@ new file mode 100644
 +&rockchip_amp {
 +	amp-irqs = /bits/ 64 <
 +		GIC_AMP_IRQ_CFG_ROUTE(UART4_IRQn, 0xd0, CPU_GET_AFFINITY(3, 0))
++		GIC_AMP_IRQ_CFG_ROUTE(TIMER4_IRQn, 0xd0, CPU_GET_AFFINITY(3, 0))
 +		GIC_AMP_IRQ_CFG_ROUTE(AMP_CPUOFF_REQ_IRQ(3), 0xd0, CPU_GET_AFFINITY(3, 0))
 +		GIC_AMP_IRQ_CFG_ROUTE(GIC_TOUCH_REQ_IRQ(3), 0xd0, CPU_GET_AFFINITY(3, 0))
 +		GIC_AMP_IRQ_CFG_ROUTE(MBOX0_CH3_A2B_IRQn, 0xd0, CPU_GET_AFFINITY(3, 0))>;

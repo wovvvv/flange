@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * tspi-rk3566 Servo (EtherCAT AMP) 专用引脚 overlay —— 仅 servo product 应用
+ *
+ * 将板载千兆以太网口 (GMAC1) 从 Linux 摘除，交给 CPU3 上的 RT-Thread 从核独占
+ * （由 rk3566_amp_servo app 运行 SOEM 协议栈经 HAL_GMAC 直驱 EtherCAT 250us 总线）。
+ */
+/dts-v1/;
+/plugin/;
+
+&gmac1 {
+	status = "disabled";
+};

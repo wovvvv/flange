@@ -1,0 +1,1 @@
+../brcm/nvram_ap6212a.txt
