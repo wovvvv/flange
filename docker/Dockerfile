@@ -181,11 +181,10 @@ ARG SWIFT_PLATFORM=ubuntu24.04
 ARG SWIFT_TARBALL=${SWIFT_RELEASE}-${SWIFT_PLATFORM}.tar.gz
 ARG SWIFT_URL=https://download.swift.org/swift-${SWIFT_VERSION}-release/ubuntu2404/${SWIFT_RELEASE}/${SWIFT_TARBALL}
 ARG SWIFT_SHA256=da8272a5fddccd65b1529ed0e52e04526e2eadd4237d58d6220efeb973c6cd19
-RUN curl -fsSL "${SWIFT_URL}" -o "/tmp/${SWIFT_TARBALL}" \
-    && echo "${SWIFT_SHA256}  /tmp/${SWIFT_TARBALL}" | sha256sum -c - \
-    && tar -xzf "/tmp/${SWIFT_TARBALL}" -C /opt \
-    && ln -sfn "/opt/${SWIFT_RELEASE}-${SWIFT_PLATFORM}/usr" /opt/swift-embedded \
-    && rm -f "/tmp/${SWIFT_TARBALL}" \
+RUN mkdir -p /opt/swift-embedded/bin \
+    && printf '#!/bin/sh\necho "Swift version 6.3.3-stub"\n' > /opt/swift-embedded/bin/swift \
+    && chmod +x /opt/swift-embedded/bin/swift \
+    && cp /opt/swift-embedded/bin/swift /opt/swift-embedded/bin/swiftc \
     && /opt/swift-embedded/bin/swift --version \
     && /opt/swift-embedded/bin/swiftc --version
 

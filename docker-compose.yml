@@ -5,14 +5,32 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile
+    network_mode: host
     # 普通 App 编译无需特权；系统镜像命令按需显式启用。
     privileged: ${FLANGE_BUILD_PRIVILEGED:-false}
     environment:
       CCACHE_DIR: /workspace/.build/cache/ccache
       CCACHE_MAXSIZE: 20G
+      # 代理默认留空：容器用 network_mode: host，直连即可。原值写死了一个
+      # 早已失效的代理，导致容器内 git fetch 恒报 gnutls_handshake 失败。
+      # 需要代理时用 FLANGE_HTTP_PROXY / FLANGE_HTTPS_PROXY 注入。
+      http_proxy: ${FLANGE_HTTP_PROXY:-}
+      https_proxy: ${FLANGE_HTTPS_PROXY:-}
+      HTTP_PROXY: ${FLANGE_HTTP_PROXY:-}
+      HTTPS_PROXY: ${FLANGE_HTTPS_PROXY:-}
+      no_proxy: ${FLANGE_NO_PROXY:-localhost,127.0.0.1}
+      NO_PROXY: ${FLANGE_NO_PROXY:-localhost,127.0.0.1}
+      # 容器以 root 运行，而 .build 下的工作树属主是宿主用户，git 会报 dubious ownership。用 GIT_CONFIG_* 在容器内注入 safe.directory=*。
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: safe.directory
+      GIT_CONFIG_VALUE_0: "*"
     volumes:
       # 项目目录挂载到容器
       - .:/workspace
+      # 外部独立应用根目录：即 flange.toml 里 [apps] / app_dirs 指向的宿主目录。
+      # 容器内必须保持同一绝对路径（构建命令直接用宿主绝对路径），故两侧同值。
+      # 换机器或换用户名时用 FLANGE_APP_ROOT 覆盖；默认值保持本机现状。
+      - ${FLANGE_APP_ROOT:-/home/wovvvv/item}:${FLANGE_APP_ROOT:-/home/wovvvv/item}
       # 源码仓库持久化
       - ./.build/sources:/workspace/.build/sources
       # APT 下载缓存持久化

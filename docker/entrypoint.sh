@@ -14,4 +14,7 @@ if [ -d /tmp/.ssh-host ]; then
     [ -f /root/.ssh/known_hosts ] && chmod 644 /root/.ssh/known_hosts
 fi
 
+# 允许挂载目录的非 root 所有权，防止 git 报 dubious ownership
+git config --global --add safe.directory "*"
+
 exec "$@"
