@@ -21,9 +21,13 @@ services:
       no_proxy: ${FLANGE_NO_PROXY:-localhost,127.0.0.1}
       NO_PROXY: ${FLANGE_NO_PROXY:-localhost,127.0.0.1}
       # 容器以 root 运行，而 .build 下的工作树属主是宿主用户，git 会报 dubious ownership。用 GIT_CONFIG_* 在容器内注入 safe.directory=*。
-      GIT_CONFIG_COUNT: "1"
+      # 容器内无 nc/socat，宿主 ~/.ssh/config 里 github.com 的 ProxyCommand 在容器内不可用；
+      # 内核源等公开仓用 ssh:// 声明但实际走 https 读取（insteadOf 透明改写），无需宿主机代理。
+      GIT_CONFIG_COUNT: "2"
       GIT_CONFIG_KEY_0: safe.directory
       GIT_CONFIG_VALUE_0: "*"
+      GIT_CONFIG_KEY_1: "url.https://github.com/.insteadOf"
+      GIT_CONFIG_VALUE_1: "ssh://git@github.com/"
     volumes:
       # 项目目录挂载到容器
       - .:/workspace
