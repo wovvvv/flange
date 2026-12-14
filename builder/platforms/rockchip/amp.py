@@ -153,7 +153,8 @@ class RockchipAmpBuilder(ComponentBuilder):
         regions = self._dts_regions(text)
         self._require_region(regions, "shmem", mem["shmem_base"], mem["shmem_size"])
         self._require_contiguous_region(regions, "rpmsg", mem["rpmsg_base"], mem["rpmsg_size"])
-        self._require_region(regions, "sram", mem["sram_base"], mem["sram_size"])
+        if runtime.get("fit_requires_sram"):
+            self._require_region(regions, "sram", mem["sram_base"], mem["sram_size"])
         if runtime.get("firmware_reserved_in_dts", True):
             self._require_region(regions, "firmware", mem["cpu_base"], mem["dram_size"])
 
