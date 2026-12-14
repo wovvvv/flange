@@ -11,6 +11,15 @@ output/
 # 运行时状态
 .flange/
 
+# 每台机器的 flange 工作区声明（含宿主绝对路径，由 flange init 生成）
+/flange.toml
+
+# 外部应用仓库的宿主机接入点（绝对路径符号链接，指向 workspace [apps] 的真源仓库）。
+# 换机器必须重建（见 rk3566_amp_servo/docs/development-environment.md），不入库。
+# 注意不能带尾部斜杠：git 不把符号链接当目录，带 "/" 的模式匹配不到它们。
+/components/app/rk3566_amp_servo
+/components/app/servo_motion_web
+
 # Python
 __pycache__/
 *.pyc
