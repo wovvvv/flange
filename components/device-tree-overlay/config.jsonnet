@@ -17,7 +17,7 @@
   sources+: {
     'device-tree-overlay': {
       // 自有镜像（快照自 radxa-pkg/radxa-overlays @ 902ba0e，上游信息见快照提交消息）
-      url: 'ssh://git@ssh.github.com:443/wovvvv/mirror-radxa-overlays.git',
+      url: 'https://github.com/wovvvv/mirror-radxa-overlays.git',
       commit: 'a623486b9aacc958cd56554ee6e1904b4fc53296',
     },
   },

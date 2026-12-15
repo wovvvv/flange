@@ -35,7 +35,7 @@ local amp = product == 'amp' || product == 'amp-rtt' || product == 'foc' || prod
       // 默认用户 flange/flange 入 sudo group。如需开放 root 或换用户
       // 在此处覆盖（参见 components/rootfs/config.jsonnet 文件头字段说明）。
       // 自有镜像（快照自 radxa-pkg/radxa-firmware @ 330b4bf，上游信息见快照提交消息）
-      url: 'ssh://git@ssh.github.com:443/wovvvv/mirror-radxa-firmware.git', branch: 'main',
+      url: 'https://github.com/wovvvv/mirror-radxa-firmware.git', branch: 'main',
       commit: '1009e8c263e12bfd70b151878163b309d2402739',
     },
   },

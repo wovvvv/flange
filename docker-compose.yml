@@ -5,15 +5,15 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile
-    network_mode: host
     # 普通 App 编译无需特权；系统镜像命令按需显式启用。
+    # 不设 network_mode: host：WSL 下 host 模式出站 TLS 会挂起，默认桥接网络直连可用。
     privileged: ${FLANGE_BUILD_PRIVILEGED:-false}
     environment:
       CCACHE_DIR: /workspace/.build/cache/ccache
       CCACHE_MAXSIZE: 20G
-      # 代理默认留空：容器用 network_mode: host，直连即可。原值写死了一个
-      # 早已失效的代理，导致容器内 git fetch 恒报 gnutls_handshake 失败。
-      # 需要代理时用 FLANGE_HTTP_PROXY / FLANGE_HTTPS_PROXY 注入。
+      # 代理默认留空：容器直连即可。原值写死了一个早已失效的代理，导致容器内
+      # git fetch 恒报 gnutls_handshake 失败。需要代理时用 FLANGE_HTTP_PROXY /
+      # FLANGE_HTTPS_PROXY 注入。
       http_proxy: ${FLANGE_HTTP_PROXY:-}
       https_proxy: ${FLANGE_HTTPS_PROXY:-}
       HTTP_PROXY: ${FLANGE_HTTP_PROXY:-}

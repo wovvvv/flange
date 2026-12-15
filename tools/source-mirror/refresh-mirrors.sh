@@ -10,8 +10,7 @@
 #   tools/source-mirror/refresh-mirrors.sh [--push] [--work-dir DIR] [source...]
 #   source 省略时刷新全部 5 个：rockchip-kernel rockchip-u-boot rkbin radxa-firmware radxa-overlays
 #   --push 会强制推送快照到 ssh://git@ssh.github.com:443/wovvvv/<镜像仓>.git 同名分支；
-#          推送前请确认有该私有仓的 SSH 权限（ssh URL 不经过宿主 github.com 的 ProxyCommand，
-#          容器内没有 nc 也能直连）。
+#          推送走 SSH，需要该账号的 SSH key 与仓库写权限。配置里的源 URL 是公开 HTTPS（匿名可读）。
 #   刷新后打印的 commit 就是新快照 SHA，请同步更新 flange 配置：
 #     components/platform/rockchip/config.jsonnet      rockchip-kernel / rockchip-u-boot / rkbin
 #     components/device-tree-overlay/config.jsonnet    device-tree-overlay（快照源 radxa-overlays）

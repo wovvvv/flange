@@ -1,6 +1,6 @@
 # 第三方源码自有镜像（`wovvvv/mirror-*`）维护工具
 
-`tspi-rk3566-servo` 构建用到的 5 个第三方 git 源，全部镜像到 `wovvvv` 名下的**私有**
+`tspi-rk3566-servo` 构建用到的 5 个第三方 git 源，全部镜像到 `wovvvv` 名下的**公开**
 仓库，并在 `components/**/config.jsonnet` 里同时钉住 `branch` 与 `commit`：
 
 | 配置里的 source 名 | 镜像仓 | 分支 | 配置文件 |
@@ -11,9 +11,9 @@
 | `device-tree-overlay` | `wovvvv/mirror-radxa-overlays` | `main` | `components/device-tree-overlay/config.jsonnet` |
 | `radxa-firmware` | `wovvvv/mirror-radxa-firmware` | `main` | `components/board/tspi-rk3566/config.jsonnet` |
 
-源 URL 统一写成 `ssh://git@ssh.github.com:443/wovvvv/mirror-*.git`（私有，需要该账号可读的
-SSH 密钥）：容器内没有 `nc`/`socat`，直接写 `git@github.com` 会命中宿主
-`~/.ssh/config` 的 `github.com` ProxyCommand 并失败；`ssh.github.com:443` 不经过该条目。
+源 URL 统一写成 `https://github.com/wovvvv/mirror-*.git`：公开仓匿名可读，容器内无需 SSH
+密钥或任何凭据（容器里没有 `nc`/`socat`，宿主 `~/.ssh/config` 的 github.com
+ProxyCommand 在容器内不可用；HTTPS 直连避开了 SSH 这一层）。
 
 ## 镜像形态：单提交快照
 
@@ -26,7 +26,7 @@ SSH 密钥）：容器内没有 `nc`/`socat`，直接写 `git@github.com` 会命
 ## 刷新镜像
 
 ```bash
-# 先确认本机有私有仓读取/推送权限；刷新全部 5 个并推送：
+# 刷新全部 5 个并推送（--push 走 SSH，需要该账号的 SSH key 和仓库写权限）：
 tools/source-mirror/refresh-mirrors.sh --push
 # 只刷新并推送一个源（不做网络推送时去掉 --push，产物在 .build/source-mirror/）：
 tools/source-mirror/refresh-mirrors.sh --push rkbin
@@ -61,7 +61,7 @@ HEAD 一致时不会 fetch；这节省一次数百 MB 的网络 clone，**不改
 
 ## 备注
 
-- 镜像仓是私有仓，GitHub Actions 已禁用，Dependabot 自动开的 PR 已关闭。
+- 镜像仓是公开仓，GitHub Actions 已禁用，Dependabot 自动开的 PR 已关闭。
 - 旧的本地 `kernel-mirror.git`（271 MB）已经是历史遗留，可删除。
 - 其它板子/平台仍引用上游 radxa、allwinner、qcom、nvidia 等源；如也要自有化，按上表扩展
   `refresh-mirrors.sh` 的 UPSTREAM/BRANCH/MIRROR 映射并更新对应配置即可。
