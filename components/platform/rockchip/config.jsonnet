@@ -11,21 +11,27 @@
   products: ['default'],
   variants: ['debug', 'release'],
   flash_tool: 'upgrade_tool',
+  // 【源管控】5 个第三方源码均已镜像到自有私有仓 wovvvv/mirror-*（单提交快照，
+  // 上游 URL 与 commit 记录在快照提交消息里），不再依赖第三方或他人仓库；
+  // 每个源同时钉住 branch 与 commit，保证构建可复现。升级时同步更新三者。
   sources+: {
     rkbin: {
-      url: 'https://github.com/radxa/rkbin',
+      url: 'ssh://git@ssh.github.com:443/wovvvv/mirror-rkbin.git',
       // rkbin 与 u-boot 版本对应：bootloader 切到 next-dev-v2026.01 后，
       // rkbin 同步切到 develop-v2026.01（含配套 DDR firmware / BL31 /
       // OPTEE blob）。详见 rk3566/config.jsonnet 的 bootloader.branch 注释。
       branch: 'develop-v2026.01',
+      commit: 'ff8bbe3f8a07ce7a6b302d11cfb96eb8685ed1c9',
     },
     'rockchip-u-boot': {
-      url: 'https://github.com/radxa/u-boot',
+      url: 'ssh://git@ssh.github.com:443/wovvvv/mirror-rockchip-u-boot.git',
       branch: 'next-dev-v2026.01',
+      commit: '59d99efff4a1df52e6dab43042beceeb744ed68b',
     },
     'rockchip-kernel': {
-      url: 'ssh://git@github.com/flange-build/kernel.git',
+      url: 'ssh://git@ssh.github.com:443/wovvvv/mirror-rockchip-kernel.git',
       branch: 'linux-6.1-stan-rkr5.1',
+      commit: '8e13d2f7fe09941d48ca3be1b44dcf62f8eecd4b',
     },
   },
   rkbin: { source: { name: 'rkbin' } },

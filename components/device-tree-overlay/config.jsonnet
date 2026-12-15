@@ -16,10 +16,9 @@
 {
   sources+: {
     'device-tree-overlay': {
-      url: 'https://github.com/radxa-pkg/radxa-overlays.git',
-      // commit 是不可变 revision；SourceManager checkout 后按内容身份复用，
-      // revision 变化会进入配置哈希并触发依赖链重建。
-      commit: '902ba0e8672c8e79db9f5f675fe35f697ff3beb3',
+      // 自有镜像（快照自 radxa-pkg/radxa-overlays @ 902ba0e，上游信息见快照提交消息）
+      url: 'ssh://git@ssh.github.com:443/wovvvv/mirror-radxa-overlays.git',
+      commit: 'a623486b9aacc958cd56554ee6e1904b4fc53296',
     },
   },
   'device-tree-overlay': {
