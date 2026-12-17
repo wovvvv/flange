@@ -23,7 +23,7 @@
 
 | 宿主环境 | 准备方式 |
 | --- | --- |
-| Ubuntu / Linux | 用发行版包管理器准备 Git、Python 3.12+、venv/pip；需要源码安装 Jsonnet 时另需 C++ 工具。Docker 参照[官方 Ubuntu 安装步骤](https://docs.docker.com/engine/install/ubuntu/)安装 Engine 与 Compose 插件，其他发行版选择对应官方页面 |
+| Ubuntu / Linux | 用发行版包管理器准备 Git、Python 3.12+ 与 **`python3.12-venv`**（只装 `python3` 会缺 ensurepip，创建 venv 失败）；需要源码安装 Jsonnet 时另需 C++ 工具。Docker 参照[官方 Ubuntu 安装步骤](https://docs.docker.com/engine/install/ubuntu/)安装 Engine、Compose 插件与 **buildx 插件**（Ubuntu 的 `docker.io` 包不带 buildx，可用发行版 `docker-buildx-plugin` 或手动放到 `~/.docker/cli-plugins/docker-buildx`），其他发行版选择对应官方页面 |
 | macOS | 准备 Git 和 Python 3.12+；安装 Jsonnet 需要编译时准备 Xcode Command Line Tools。按[官方 macOS 步骤](https://docs.docker.com/desktop/setup/install/mac-install/)安装与你 CPU 匹配的 Docker Desktop 并启动 |
 
 先在终端执行以下只读检查：
@@ -31,12 +31,15 @@
 ```bash
 git --version
 python3 --version
-python3 -m venv --help
+python3 -m venv /tmp/flange-venv-check && /tmp/flange-venv-check/bin/python -m pip --version && rm -rf /tmp/flange-venv-check
 docker version
 docker compose version
+docker buildx version
 ```
 
 `docker version` 应同时给出 Client 和 Server 信息；只有 Client 说明 Docker 服务尚不可用。
+`docker buildx version` 失败时先装 buildx 插件（旧 builder 在部分场景不可用）。
+venv 探测要真正创建一次环境而不能只看 `python3 -m venv --help`：`ensurepip` 缺失时 help 仍能通过。
 `python3` 必须指向满足版本要求的解释器，因为首次 `envsetup.sh` 用它创建虚拟环境。
 Linux 用户还需具备访问 Docker 服务的权限；按官方安装页的安装后步骤配置，不要用 `sudo flange` 绕过工作区权限问题。
 
